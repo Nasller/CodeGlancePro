@@ -88,8 +88,9 @@ class GlancePanel(info: EditorInfo) : JPanel(), Disposable {
 	fun updateScrollState(visibleArea: Rectangle? = null, visibleChange: Boolean = true) = scrollState.run {
 		syncAdditionalPageAtBottom()
 		val visible = visibleArea ?: editor.scrollingModel.visibleArea
-		val repaint = computeDimensions(visible, visibleChange)
-		recomputeVisible(visible)
+		val availableHeight = getAvailablePaintHeight(visible.height)
+		val repaint = computeDimensions(visible, availableHeight, visibleChange)
+		recomputeVisible(visible, availableHeight)
 		return@run repaint
 	}
 
@@ -346,9 +347,15 @@ class GlancePanel(info: EditorInfo) : JPanel(), Disposable {
 
 	fun getPixScale() = if (config.enableHiDpi) scaleContext.getScale(DerivedScaleType.PIX_SCALE) else 1.0
 
+	fun getAvailablePaintHeight(componentHeight: Int): Int {
+		val pixScale = getPixScale()
+		return if (pixScale > 0) (componentHeight / pixScale).toInt().coerceAtLeast(0)
+		else componentHeight.coerceAtLeast(0)
+	}
+
 	fun getConfigSize(): Dimension{
-		// 组件布局宽度应保持逻辑宽度，HiDPI 仅影响绘制，不应重复放大面板占位。
-		return Dimension(getLogicalWidth(), 0)
+		// 绘制坐标会按 HiDPI 放大，组件占位必须同步放大，避免右侧内容被边界裁剪。
+		return Dimension(toRasterSize(getLogicalWidth(), getPixScale()), 0)
 	}
 
 	override fun paintComponent(gfx: Graphics) {

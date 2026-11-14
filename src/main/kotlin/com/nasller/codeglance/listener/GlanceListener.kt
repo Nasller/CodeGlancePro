@@ -66,7 +66,10 @@ class GlanceListener(private val glancePanel: GlancePanel) : ComponentAdapter(),
 				repaint()
 			}
 		}else {
-			glancePanel.scrollState.recomputeVisible(e.newRectangle)
+			glancePanel.scrollState.recomputeVisible(
+				e.newRectangle,
+				glancePanel.getAvailablePaintHeight(e.newRectangle.height)
+			)
 			repaint()
 		}
 	}

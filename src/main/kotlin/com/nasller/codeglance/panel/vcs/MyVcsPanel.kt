@@ -16,6 +16,7 @@ import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.awt.event.MouseWheelEvent
 import javax.swing.JPanel
+import kotlin.math.roundToInt
 
 class MyVcsPanel(val glancePanel: GlancePanel) : JPanel(){
 	private val editor
@@ -31,7 +32,7 @@ class MyVcsPanel(val glancePanel: GlancePanel) : JPanel(){
 	}
 
 	override fun getPreferredSize(): Dimension {
-		return Dimension(8, 0)
+		return Dimension((8 * glancePanel.getPixScale()).roundToInt(), 0)
 	}
 
 	override fun paintComponent(gfx: Graphics): Unit = glancePanel.run {

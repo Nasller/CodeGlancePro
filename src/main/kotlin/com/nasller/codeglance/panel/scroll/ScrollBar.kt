@@ -122,6 +122,7 @@ class ScrollBar(private val glancePanel: GlancePanel) : MouseAdapter() {
 			val newWidth = calculateResizedLogicalWidth(
 				widthStart = widthStart,
 				screenDeltaX = e.xOnScreen - resizeStart,
+				pixScale = glancePanel.getPixScale(),
 				resizeFromLeft = editor.getUserData(GlancePanel.CURRENT_GLANCE_PLACE_INDEX) == GlancePanel.PlaceIndex.Left
 			)
 			editor.editorKind.setWidth(newWidth.coerceIn(Util.MIN_WIDTH, Util.MAX_WIDTH))
@@ -339,11 +340,12 @@ class ScrollBar(private val glancePanel: GlancePanel) : MouseAdapter() {
 
 		fun Int.alignedToX(glancePanel: GlancePanel) = (this / glancePanel.getPixScale()).toInt()
 
-		fun calculateResizedLogicalWidth(widthStart: Int, screenDeltaX: Int, resizeFromLeft: Boolean): Int {
+		fun calculateResizedLogicalWidth(widthStart: Int, screenDeltaX: Int, pixScale: Double, resizeFromLeft: Boolean): Int {
+			val logicalDelta = if (pixScale > 0) (screenDeltaX / pixScale).roundToInt() else screenDeltaX
 			return if (resizeFromLeft) {
-				widthStart + screenDeltaX
+				widthStart + logicalDelta
 			} else {
-				widthStart - screenDeltaX
+				widthStart - logicalDelta
 			}
 		}
 

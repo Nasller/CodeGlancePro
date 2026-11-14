@@ -32,7 +32,7 @@ class ScrollState : Cloneable{
         private set
     private var initialized = false
 
-    fun GlancePanel.computeDimensions(visibleArea: Rectangle, visibleChange: Boolean): Boolean {
+    fun GlancePanel.computeDimensions(visibleArea: Rectangle, availableHeight: Int, visibleChange: Boolean): Boolean {
         val lineHeight = editor.lineHeight
         val contentHeight = resolveContentHeight(
             layoutHeight = editor.contentComponent.height,
@@ -45,14 +45,14 @@ class ScrollState : Cloneable{
         val curDocumentHeight = (contentHeight * newScale).roundToInt()
         val fillEditorHeight = when(config.editorSize) {
             EditorSizeEnum.Proportional -> false
-            EditorSizeEnum.Fit -> curDocumentHeight > visibleArea.height
+            EditorSizeEnum.Fit -> curDocumentHeight > availableHeight
             EditorSizeEnum.Fill -> contentHeight > 0
         }
         if(fillEditorHeight) {
-            if(visibleArea.height < 1 && initialized) {
+            if(availableHeight < 1 && initialized) {
                 return true
             }
-            val oldDocumentHeight = documentHeight.apply { documentHeight = visibleArea.height }
+            val oldDocumentHeight = documentHeight.apply { documentHeight = availableHeight }
             scale = documentHeight.toDouble() / contentHeight
             pixelsPerLine = scale * lineHeight
             // Fill 可以拉开行步距，但代码色块不应超过用户配置的每行像素。
@@ -85,9 +85,9 @@ class ScrollState : Cloneable{
         return true
     }
 
-    fun recomputeVisible(visibleArea: Rectangle) {
-        // Swing 的可见区域使用逻辑像素；HiDPI 缩放只应在位图坐标转换时应用。
-        visibleHeight = visibleArea.height.coerceAtLeast(0)
+    fun recomputeVisible(visibleArea: Rectangle, availableHeight: Int) {
+        // 组件 Graphics 会按 HiDPI 缩放，这里使用缩放前的有效绘制高度统一滚动和裁剪坐标。
+        visibleHeight = availableHeight.coerceAtLeast(0)
         drawHeight = min(visibleHeight, documentHeight).coerceAtLeast(0)
 
         // 视口矩形必须能完整落在当前可绘制窗口内，否则 HiDPI 取整后会在底部出现裁切。
